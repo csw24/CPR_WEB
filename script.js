@@ -41,10 +41,15 @@ function drawChart(values) {
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
   });
   ctx.fillStyle = '#A56C68';
-  const maxLabels=Math.max(2,Math.floor((w-2*p)/44));
-  const tickStep=Math.max(1,Math.ceil(values.length/maxLabels));
+  const last=values.length-1;
+  const minGap=Math.max(44,ctx.measureText(String(values.length)).width+16);
+  const intervals=Math.min(last,Math.max(1,Math.floor((w-2*p)/minGap)));
   ctx.textAlign='center';
-  values.forEach((_,i) => {if(i===0||i===values.length-1||(i+1)%tickStep===0)ctx.fillText(String(i+1),x(i),h-14);});
+  if(last===0) ctx.fillText('1',x(0),h-14);
+  else for(let j=0;j<=intervals;j++) {
+    const i=Math.round(j*last/intervals);
+    ctx.fillText(String(i+1),x(i),h-14);
+  }
   ctx.textAlign='left';
 }
 

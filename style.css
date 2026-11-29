@@ -277,3 +277,25 @@ footer{border-top:1px solid #ffe0e6;margin-top:30px;padding-top:22px}
     font-size: min(30px, 12.5cqi);
   }
 }
+
+/* Criteria typography and tablet layout corrections. */
+.xion-criteria-page .xion-page-nav a:not([hidden]) {
+  display:inline-flex; align-items:center; justify-content:center; line-height:1.4;
+}
+.xion-criteria-page .xion-page-nav a[hidden] { display:none; }
+.xion-criteria-page .xion-guide-card { container-type:inline-size; }
+.xion-criteria-page .xion-guide-card > strong { white-space:nowrap; font-weight:700; }
+.xion-criteria-page .xion-guide-card:nth-child(4) > strong,
+.xion-criteria-page .xion-guide-card:nth-child(5) > strong {
+  font-size:min(clamp(20px,2.6vw,30px),17cqi);
+}
+@media (max-width:1049px) {
+  .xion-criteria-page .xion-guide-card:nth-child(2) > strong,
+  .xion-criteria-page .xion-guide-card:nth-child(6) > strong { font-size:min(clamp(20px,2.6vw,30px),12.5cqi); }
+}
+@media (pointer:coarse) and (min-width:721px) {
+  .xion-criteria-page { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  .details-grid > .chart-panel { align-self:start; }
+  .details-grid > .feedback-panel #feedback { grid-template-rows:repeat(5,auto); }
+  .details-grid > .feedback-panel .feedback-text { word-break:keep-all; overflow-wrap:break-word; }
+}
