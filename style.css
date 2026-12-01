@@ -299,3 +299,10 @@ footer{border-top:1px solid #ffe0e6;margin-top:30px;padding-top:22px}
   .details-grid > .feedback-panel #feedback { grid-template-rows:repeat(5,auto); }
   .details-grid > .feedback-panel .feedback-text { word-break:keep-all; overflow-wrap:break-word; }
 }
+
+/* Six feedback rows only when the measured-session handover row is present. */
+#feedback:has(> .switch-time-feedback) { grid-template-rows:repeat(6,minmax(auto,1fr)); }
+.switch-time-feedback .feedback-text { min-width:0; word-break:keep-all; overflow-wrap:anywhere; }
+@media (max-width:1150px), (pointer:coarse) {
+  .details-grid > .feedback-panel #feedback:has(> .switch-time-feedback) { grid-template-rows:repeat(6,auto); }
+}

@@ -42,9 +42,22 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /records/{id} {
-      allow get, list: if signedIn() && (resource.data.recipientUid == request.auth.uid || resource.data.ownerUid == request.auth.uid);
+      function pairedAccess() {
+        let sid = resource.data.get('sessionId', '');
+        let other = sid + (resource.data.role == 'A' ? '_B' : '_A');
+        let path = /databases/$(database)/documents/records/$(other);
+        return sid != '' && resource.data.status != 'rejected' && exists(path)
+          && get(path).data.recipientUid == request.auth.uid
+          && get(path).data.status == 'claimed'
+          && get(path).data.ownerUid == resource.data.ownerUid
+          && get(path).data.sessionId == sid
+          && get(path).data.role != resource.data.role;
+      }
+      allow get: if signedIn() && (resource.data.recipientUid == request.auth.uid || resource.data.ownerUid == request.auth.uid || pairedAccess());
+      allow list: if signedIn() && (resource.data.recipientUid == request.auth.uid || resource.data.ownerUid == request.auth.uid);
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['ownerUid','recipientUid','role','nickname','source','data','createdAt','status'])
+        && request.resource.data.keys().hasOnly(['ownerUid','recipientUid','role','nickname','source','data','createdAt','status','sessionId'])
+        && (!('sessionId' in request.resource.data) || (request.resource.data.sessionId is string && request.resource.data.sessionId.matches('[a-f0-9-]{36}') && id == request.resource.data.sessionId + '_' + request.resource.data.role))
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.recipientUid is string
         && request.resource.data.role in ['A','B']

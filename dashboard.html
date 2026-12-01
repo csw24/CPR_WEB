@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261129-layout" />
+  <link rel="stylesheet" href="style.css?v=20261201-switchtime" />
 </head>
 <body>
   <main>
@@ -75,7 +75,7 @@
       <div class="history-heading"><strong>교육 기록 관리</strong><span>ESP32 실제 측정 결과만 저장합니다.</span></div>
       <div class="history-controls">
         <button type="button" id="saveRecord" class="action-btn primary" disabled>현재 결과 기록 저장</button>
-        <label for="recordDate">날짜</label><input id="recordDate" type="date">
+        <button type="button" id="currentSessionView" class="action-btn secondary">현재 교육 결과 보기</button><label for="recordDate">날짜</label><input id="recordDate" type="date">
         <button type="button" id="showRecords" class="action-btn secondary">기록 조회</button>
       </div>
       <div id="recordList" class="record-list" aria-live="polite">교육생과 날짜를 선택한 후 기록 조회를 눌러 주세요.</div>
@@ -101,11 +101,11 @@
     </div><!-- /xionOverviewPage -->
     <footer><span>💗 &nbsp; CPR Training Analytics &nbsp; | &nbsp; 스마트 CPR 교육을 통해 소중한 생명을 지킵니다.</span><span>EVERY COMPRESSION COUNTS</span></footer>
   </main>
-  <script type="module" src="firebase.js"></script>
+  <script type="module" src="firebase.js?v=20261201-pair"></script>
   <script src="participants.js"></script>
-  <script src="script.js?v=20261129-layout"></script>
-  <script src="integration.js?v=20261128-fsr2"></script>
-  <script type="module" src="history.js"></script>
+  <script src="script.js?v=20261201-switchtime"></script>
+  <script src="integration.js?v=20261201-switchtime"></script>
+  <script type="module" src="history.js?v=20261201-switchtime"></script>
   <script type="module" src="compare.js"></script>
 </body>
 </html>

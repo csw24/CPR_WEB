@@ -85,7 +85,9 @@ function render() {
       ['완전 이완',recoil===null?'압박 기록이 없습니다.':`이완 충족률 ${fmt(recoil,1)}% — 매 압박 후 1 cm 이하로 이완하세요.`],
       ['인공호흡',breaths===null?'인공호흡 측정 자료가 없습니다.':`${breaths}회 감지되었습니다. 30:2 사이클마다 2회 실시하세요.`]
     ];
-    feedback.innerHTML=notes.map(([k,v])=>`<div class="feedback-row"><strong>${k}</strong><span class="feedback-text">${v}</span></div>`).join('');
+    const gaps=Array.isArray(r.switchGapsMs)?r.switchGapsMs.filter(ms=>typeof ms==='number'&&Number.isFinite(ms)&&ms>=0):[];
+    const switchText=gaps.length===1?`교대에 ${(gaps[0]/1000).toFixed(2)}초 소요되었습니다.`:gaps.length>1?gaps.map((ms,i)=>`${i+1}회 교대: ${(ms/1000).toFixed(2)}초`).join(' · '):'교대 시간 측정 기록이 없습니다.';
+    feedback.innerHTML=notes.map(([k,v])=>`<div class="feedback-row"><strong>${k}</strong><span class="feedback-text">${v}</span></div>`).join('')+`<div class="feedback-row switch-time-feedback"><strong>교대 시간</strong><span class="feedback-text">${switchText}</span></div>`;
     drawChart(peaks);
     return;
   }
@@ -163,12 +165,12 @@ window.clearCPRResult = function(role) {
 };
 
 // Only show the scanned student's raw BLE data in the existing metric cards.
-window.applyRawStudentPreview=function(role,stats){
+window.applyRawStudentPreview=function(role,stats,session){
   if(!['A','B'].includes(role))return;
   if(!stats||!(Number(stats.fsrSamples)>0||Number(stats.tofSamples)>0||Number(stats.compressionCount)>0)){
     students[role]=null;
   }else{
-    students[role]={_rawPrototype:stats};
+    students[role]={_rawPrototype:session?{...stats,switchGapsMs:session.switchGapsMs}:stats};
   }
   if(select.value===role)render();
   window.dispatchEvent(new CustomEvent('xionrawpreviewupdated'));

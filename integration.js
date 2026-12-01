@@ -113,18 +113,20 @@ function showSessionSummary(d){
   $('xionRawStudents').replaceChildren();
   const gaps=Array.isArray(d.switchGapsMs)?d.switchGapsMs:[];
   $('xionRawSwitches').textContent=gaps.length?'교대 소요: '+gaps.map((ms,i)=>`${i+1}회 ${rawFmt(Number(ms)/1000,2)}초`).join(' · '):'2분 교대 기록 없음';
-  ['A','B'].forEach(role=>window.applyRawStudentPreview(role,d[role]));
+  ['A','B'].forEach(role=>window.applyRawStudentPreview(role,d[role],d));
   $('xionRawPNG').disabled=false;
   const available=['A','B'].filter(role=>Number(d[role]?.fsrSamples)>0||Number(d[role]?.tofSamples)>0);
   const saveBoth=$('xionRawSaveBoth');
   saveBoth.disabled=!available.length;
   saveBoth.textContent='ST1·ST2 각 계정에 기록 저장';
+  window.dispatchEvent(new Event('xioncurrentsession'));
   $('xionRawMessage').textContent='첫 번째 교육생(ST1)은 ST1 계정에, 두 번째 교육생(ST2)은 ST2 계정의 수령 대기로 저장합니다. 한 번만 누르면 두 기록을 각각 전송합니다.';
 }
 // A = RFID 89BC3C8E (ST1), B = RFID 87BC3C8E (ST2).
 // Retry a failed role without duplicating a successfully saved role in this page session.
 let savedRawRoles=new Set();
 let savedRawSession=null;
+let sharedSessionId=null;
 async function saveBothRawRoles(){
   const d=latestRawSession;
   if(!d)return;
@@ -142,7 +144,7 @@ async function saveBothRawRoles(){
     if(!(Number(st?.fsrSamples)>0||Number(st?.tofSamples)>0)){result.push(`${role==='A'?'ST1':'ST2'}: 측정값 없음`);continue;}
     if(savedRawRoles.has(role)){result.push(`${role==='A'?'ST1':'ST2'}: 이미 저장됨`);continue;}
     try{
-      await window.XION.saveResult(role,{...st,switchGapsMs:d.switchGapsMs||[],switchCount:d.switchCount||0,avgSwitchGapMs:d.avgSwitchGapMs||0,session:d.session,durationMs:d.durationMs},'ble_raw',names);
+      await window.XION.saveResult(role,{...st,switchGapsMs:d.switchGapsMs||[],switchCount:d.switchCount||0,avgSwitchGapMs:d.avgSwitchGapMs||0,session:d.session,durationMs:d.durationMs},'ble_raw',names,sharedSessionId);
       savedRawRoles.add(role);
       result.push(role==='A'?'ST1: 본인 계정 저장 완료':'ST2: 해당 계정으로 전송 완료(수령 대기)');
       window.dispatchEvent(new Event('xionrawsaved'));
@@ -154,6 +156,7 @@ async function saveBothRawRoles(){
   btn.textContent=remaining?'저장 실패한 교육생 다시 시도':'각 계정 저장 완료';
 }
 $('xionRawSaveBoth').addEventListener('click',saveBothRawRoles);
+window.addEventListener('xionshowcurrent',()=>{if(latestRawSession){showSessionSummary(latestRawSession);$('xionRawSaveBoth').disabled=!['A','B'].some(role=>(Number(latestRawSession[role]?.fsrSamples)>0||Number(latestRawSession[role]?.tofSamples)>0)&&!savedRawRoles.has(role));}});
 function saveRawPNG(){
   const d=latestRawSession;if(!d)return;
   const names=JSON.parse(sessionStorage.getItem('xionParticipants')||'{}');
@@ -187,7 +190,7 @@ async function loadFromBLE(){
     console.info("[XI:ON BLE] received session", JSON.stringify(d));
     if(d.version!==1||!('fsrSamples' in d)||!('tofSamples' in d))throw Error('ESP32 교육 결과 형식이 일치하지 않습니다.');
     const fingerprint=JSON.stringify([d.session,d.durationMs,d.A,d.B,d.switchGapsMs]);
-    if(fingerprint!==savedRawSession){savedRawSession=fingerprint;savedRawRoles=new Set();}
+    if(fingerprint!==savedRawSession){savedRawSession=fingerprint;savedRawRoles=new Set();sharedSessionId=crypto.randomUUID();}
     showSessionSummary(d);
     if(savedRawRoles.size){
       $('xionRawMessage').textContent='이 세션의 저장 완료 기록: '+[...savedRawRoles].map(r=>r==='A'?'ST1':'ST2').join(', ');
