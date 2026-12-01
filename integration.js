@@ -122,7 +122,7 @@ function showSessionSummary(d){
   window.dispatchEvent(new Event('xioncurrentsession'));
   $('xionRawMessage').textContent='첫 번째 교육생(ST1)은 ST1 계정에, 두 번째 교육생(ST2)은 ST2 계정의 수령 대기로 저장합니다. 한 번만 누르면 두 기록을 각각 전송합니다.';
 }
-// A = RFID 89BC3C8E (ST1), B = RFID 87BC3C8E (ST2).
+// A = RFID 89BC3C8E (ST1), B = RFID 86BC3C8E (ST2).
 // Retry a failed role without duplicating a successfully saved role in this page session.
 let savedRawRoles=new Set();
 let savedRawSession=null;
@@ -134,7 +134,7 @@ async function saveBothRawRoles(){
   const btn=$('xionRawSaveBoth');
   if(!window.XION?.user||window.XION.user.uid!==names.ownerUid){$('xionRawMessage').textContent='ST1 로그인 계정에서만 교육 결과를 저장할 수 있습니다.';return;}
   if(!names.Buid){$('xionRawMessage').textContent='ST2 계정이 등록되지 않았습니다.';return;}
-  if(d.A?.uid && String(d.A.uid).toUpperCase()!=='89BC3C8E' || d.B?.uid && String(d.B.uid).toUpperCase()!=='87BC3C8E'){
+  if(d.A?.uid && String(d.A.uid).toUpperCase()!=='89BC3C8E' || d.B?.uid && String(d.B.uid).toUpperCase()!=='86BC3C8E'){
     $('xionRawMessage').textContent='RFID UID와 교육생 배정이 일치하지 않아 저장을 중단했습니다.';return;
   }
   btn.disabled=true;
